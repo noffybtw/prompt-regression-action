@@ -1,0 +1,86 @@
+# Decisions
+
+## Cases are JSON, not YAML
+The card allowed a YAML subset with a tiny loader, or JSON "if the loader would grow". A YAML
+subset needs a parser for quoting, nesting, multi-line strings and list-of-mappings, and a
+bug in it silently changes a case. `json.load` is in the standard library, rejects what it
+cannot read with a line and column, and nothing else is needed. The price is that JSON has
+no comments. The case schema is the documented subset of agent-eval-harness, written in JSON:
+
+| Field | Meaning |
+|---|---|
+| `model` (top level) | model id; part of the recording key and passed to `--model` when recording |
+| `cases[].id` | letters, digits, `.`, `_`, `-`; unique |
+| `cases[].input` | the user message sent with the prompt |
+| `cases[].checks[]` | objects with one grader each: `contains`, `forbid`, `regex`, `max_length`, `max_lines`, `json_schema` |
+| `rubric`, `human`, `tags`, `description` | accepted and ignored (they exist in agent-eval-harness cases) |
+
+Any other field, an unknown grader name, a duplicate id or a duplicate JSON key is refused: one
+error line on standard error, exit code two, no traceback. Checks are not part of the recording
+key, so a check can be tightened or corrected without recording again.
+
+## Recording key
+`key = sha256(JSON array [model, prompt text, case input])`, UTF-8, compact separators,
+`ensure_ascii` off, CRLF in the prompt read as LF. The array form has no ambiguity between the
+fields (moving text from the prompt to the input changes the key). A recording is the file
+`recordings/<key>.json` with `digest` (the key again), `case_id`, `model` (requested), `reported_model` (from
+`modelUsage` of the envelope), `provider`, `ts`, `project`, `output` and, for the CLI provider,
+the masked `envelope`. A missing recording is a miss: the case is `stale`, the run exits one and
+prints "recordings stale, run `prompt-regression record` locally ...". A recording file that exists
+but cannot be read is an input error (exit code two), not a miss and not a pass.
+
+## Exit codes
+Zero: every case passed. One: a case failed a grader, a case is stale, or `record` stopped (cap,
+dead CLI). Two: bad input (case file, prompt, baseline, unreadable recording, missing folder).
+
+## What is graded
+Rule graders only, on the recorded text. `contains` and `forbid` ignore case; `regex` is
+`re.search`; `max_length` counts characters; `json_schema` parses the whole output as JSON (a
+single json code fence around it is accepted; `NaN` and `Infinity` are not) and checks the subset
+`type`, `required`, `properties`, `items`, `enum`. There is no judge: a judge needs a live call,
+which would put the model back into CI.
+
+## Recording providers
+- `fake`: a deterministic keyword triage that follows the output instruction of the prompt (the
+  answer is JSON when the prompt text mentions JSON, a plain sentence otherwise). It exists for
+  the offline demo and the tests. Its recordings carry `"provider": "fake"` and the summary says
+  who made the recordings. A real provider replaces a fake recording of the same key; the fake
+  provider never replaces a real recording (without `--force`).
+- `claude-cli`: `claude -p` with the flags of the portfolio conventions (tools off, no MCP, no
+  settings files, no session file, fresh empty working directory), the prompt text as
+  `--system-prompt`, the case input on stdin. Tests use an injected runner.
+
+## Live-call budget
+`results/<run>/calls.jsonl` holds one line per counted call (`call`, `retry`, `preflight`).
+The count and the append happen under one `flock`, before the process starts, so call number
+cap plus one is refused and a missing binary still costs its one counted call. The default cap
+is thirty. A timeout or an unreadable reply gets one retry, which is counted. An error envelope
+(`is_error` true, whatever `subtype` says) or a binary that cannot start stops the recording; the
+cases already recorded stay, the rest are missing, and running `record` again continues.
+
+## Masking at write time
+A recording is masked when it is written: `session_id` and `uuid` values become fixed
+placeholders, and every e-mail address in any string becomes `<email>` (the CLI can pass the
+account e-mail to the model, and an answer can quote it). A test proves that invented raw values
+never reach any file of a recording run.
+
+## The red example
+The card asked for a real red pull request kept open. The publishing tool refuses an open pull
+request, so instead the self-test workflow runs the action twice: on `examples/` (must pass) and
+on `examples/bad-prompt/` (a prompt that dropped "answer in JSON", with its own recordings) with
+`continue-on-error: true`; a last step asserts that the second run failed and that its summary
+names the failing case and lists it as regressed against the first run.
+
+## Workflows
+`pull_request` and `push` to main only, `permissions: contents: read`, no secrets, checkout
+pinned by SHA with `persist-credentials: false`. The self-test uses the Python of the runner
+image (`python3`, no setup step). The test workflow pins `actions/setup-python` by the SHA already
+written in the template workflow and in CONVENTIONS section 6 of the portfolio, so `pip` works as
+in the other repositories. Inputs reach the shell only through `env:`, never inside the script.
+
+## Dependencies
+None at runtime. Dev: pytest, pytest-socket (tests are offline by force), ruff.
+
+## No author field in the metadata files
+`pyproject.toml` and `action.yml` carry no author name; the name is in LICENSE, in the README
+and in the commit objects, which is where the portfolio privacy check expects it.

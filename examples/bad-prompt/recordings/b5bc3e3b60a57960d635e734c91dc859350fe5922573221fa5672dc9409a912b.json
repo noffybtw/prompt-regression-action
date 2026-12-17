@@ -1,0 +1,10 @@
+{
+  "digest": "b5bc3e3b60a57960d635e734c91dc859350fe5922573221fa5672dc9409a912b",
+  "case_id": "locked-account",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about account and looks high priority. The customer wrote: My account is locked after too many sign in attempts, I need access asap. Please have a look when possible."
+}

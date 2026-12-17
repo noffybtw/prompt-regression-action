@@ -1,0 +1,10 @@
+{
+  "digest": "6250db0b0eab4963bf2ac828d75f605a5035b720595043cf9bfbbc1879d640fb",
+  "case_id": "change-email",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about account and looks low priority. The customer wrote: Just wondering how I can change the e-mail address on my account. Please have a look when possible."
+}

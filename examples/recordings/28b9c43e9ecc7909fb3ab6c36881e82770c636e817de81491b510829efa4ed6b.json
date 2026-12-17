@@ -1,0 +1,10 @@
+{
+  "digest": "28b9c43e9ecc7909fb3ab6c36881e82770c636e817de81491b510829efa4ed6b",
+  "case_id": "late-parcel",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "{\"category\": \"shipping\", \"urgency\": \"normal\", \"summary\": \"My package was supposed to arrive on Monday and the tracking page has not changed for a week.\"}"
+}

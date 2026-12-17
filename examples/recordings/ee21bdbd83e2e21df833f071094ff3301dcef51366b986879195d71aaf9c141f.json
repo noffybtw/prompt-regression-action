@@ -1,0 +1,10 @@
+{
+  "digest": "ee21bdbd83e2e21df833f071094ff3301dcef51366b986879195d71aaf9c141f",
+  "case_id": "change-email",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "{\"category\": \"account\", \"urgency\": \"low\", \"summary\": \"Just wondering how I can change the e-mail address on my account.\"}"
+}

@@ -1,0 +1,81 @@
+name: Prompt regression
+description: Fail a pull request when a prompt change breaks a recorded case. Reads recorded outputs, needs no API key.
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  path:
+    description: Folder with prompt.md, cases.json and recordings/
+    required: false
+    default: prompt-regression
+  prompt:
+    description: Prompt file, when it is not PATH/prompt.md
+    required: false
+    default: ""
+  cases:
+    description: Case file, when it is not PATH/cases.json
+    required: false
+    default: ""
+  recordings:
+    description: Recordings folder, when it is not PATH/recordings
+    required: false
+    default: ""
+  baseline:
+    description: Results file of the base branch (the results-file output of an earlier run)
+    required: false
+    default: ""
+  results-file:
+    description: Where to write this run's results (JSON); a temp file when empty
+    required: false
+    default: ""
+  summary-file:
+    description: Where to write the Markdown summary besides the job summary; a temp file when empty
+    required: false
+    default: ""
+
+outputs:
+  result:
+    description: pass, fail or stale
+    value: ${{ steps.check.outputs.result }}
+  passed:
+    description: Number of cases that passed
+    value: ${{ steps.check.outputs.passed }}
+  failed:
+    description: Number of cases that failed a grader
+    value: ${{ steps.check.outputs.failed }}
+  stale:
+    description: Number of cases with no recording for the current prompt, model and input
+    value: ${{ steps.check.outputs.stale }}
+  results-file:
+    description: Path of the results file
+    value: ${{ steps.check.outputs.results-file }}
+  summary-file:
+    description: Path of the Markdown summary file
+    value: ${{ steps.check.outputs.summary-file }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        PR_PATH: ${{ inputs.path }}
+        PR_PROMPT: ${{ inputs.prompt }}
+        PR_CASES: ${{ inputs.cases }}
+        PR_RECORDINGS: ${{ inputs.recordings }}
+        PR_BASELINE: ${{ inputs.baseline }}
+        PR_RESULTS_FILE: ${{ inputs.results-file }}
+        PR_SUMMARY_FILE: ${{ inputs.summary-file }}
+        PR_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        results="${PR_RESULTS_FILE:-$RUNNER_TEMP/prompt-regression-results.json}"
+        summary="${PR_SUMMARY_FILE:-$RUNNER_TEMP/prompt-regression-summary.md}"
+        args=(check "$PR_PATH" --write-results "$results" --summary-file "$summary" --github-output "$GITHUB_OUTPUT")
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then args+=(--summary "$GITHUB_STEP_SUMMARY"); fi
+        if [ -n "$PR_PROMPT" ]; then args+=(--prompt "$PR_PROMPT"); fi
+        if [ -n "$PR_CASES" ]; then args+=(--cases "$PR_CASES"); fi
+        if [ -n "$PR_RECORDINGS" ]; then args+=(--recordings "$PR_RECORDINGS"); fi
+        if [ -n "$PR_BASELINE" ]; then args+=(--baseline "$PR_BASELINE"); fi
+        printf 'results-file=%s\nsummary-file=%s\n' "$results" "$summary" >> "$GITHUB_OUTPUT"
+        PYTHONPATH="$PR_ACTION_PATH" python3 -B -m prompt_regression "${args[@]}"

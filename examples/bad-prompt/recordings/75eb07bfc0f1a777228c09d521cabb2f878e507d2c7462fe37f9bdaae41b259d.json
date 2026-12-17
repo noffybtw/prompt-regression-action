@@ -1,0 +1,10 @@
+{
+  "digest": "75eb07bfc0f1a777228c09d521cabb2f878e507d2c7462fe37f9bdaae41b259d",
+  "case_id": "thanks",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about other and looks normal priority. The customer wrote: Thanks for the quick help last week, the support team was great. Please have a look when possible."
+}

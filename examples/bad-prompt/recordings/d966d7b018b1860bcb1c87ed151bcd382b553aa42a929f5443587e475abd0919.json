@@ -1,0 +1,10 @@
+{
+  "digest": "d966d7b018b1860bcb1c87ed151bcd382b553aa42a929f5443587e475abd0919",
+  "case_id": "size-question",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about other and looks low priority. The customer wrote: Is the blue backpack available in a bigger size? Just curious. Please have a look when possible."
+}

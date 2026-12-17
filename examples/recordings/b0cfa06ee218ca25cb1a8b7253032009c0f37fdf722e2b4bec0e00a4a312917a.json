@@ -1,0 +1,10 @@
+{
+  "digest": "b0cfa06ee218ca25cb1a8b7253032009c0f37fdf722e2b4bec0e00a4a312917a",
+  "case_id": "invoice-copy",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "{\"category\": \"billing\", \"urgency\": \"low\", \"summary\": \"Could you send me a copy of the invoice for my last order when you can?\"}"
+}

@@ -1,0 +1,323 @@
+{
+  "model": "claude-sonnet-5-5",
+  "cases": [
+    {
+      "id": "double-charge",
+      "input": "I was charged twice for my order last night. Please fix this immediately.",
+      "checks": [
+        {
+          "json_schema": {
+            "type": "object",
+            "required": [
+              "category",
+              "urgency",
+              "summary"
+            ],
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "billing"
+                ]
+              },
+              "urgency": {
+                "type": "string",
+                "enum": [
+                  "high"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    },
+    {
+      "id": "invoice-copy",
+      "input": "Could you send me a copy of the invoice for my last order when you can?",
+      "checks": [
+        {
+          "json_schema": {
+            "type": "object",
+            "required": [
+              "category",
+              "urgency",
+              "summary"
+            ],
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "billing"
+                ]
+              },
+              "urgency": {
+                "type": "string",
+                "enum": [
+                  "low"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    },
+    {
+      "id": "late-parcel",
+      "input": "My package was supposed to arrive on Monday and the tracking page has not changed for a week.",
+      "checks": [
+        {
+          "json_schema": {
+            "type": "object",
+            "required": [
+              "category",
+              "urgency",
+              "summary"
+            ],
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "shipping"
+                ]
+              },
+              "urgency": {
+                "type": "string",
+                "enum": [
+                  "normal"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    },
+    {
+      "id": "wrong-address",
+      "input": "The parcel went to the wrong address, it is urgent.",
+      "checks": [
+        {
+          "json_schema": {
+            "type": "object",
+            "required": [
+              "category",
+              "urgency",
+              "summary"
+            ],
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "shipping"
+                ]
+              },
+              "urgency": {
+                "type": "string",
+                "enum": [
+                  "high"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "regex": "\"urgency\":\\s*\"high\""
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    },
+    {
+      "id": "reset-link",
+      "input": "I forgot my password and the reset link does not work.",
+      "checks": [
+        {
+          "json_schema": {
+            "type": "object",
+            "required": [
+              "category",
+              "urgency",
+              "summary"
+            ],
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "account"
+                ]
+              },
+              "urgency": {
+                "type": "string",
+                "enum": [
+                  "normal"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "forbid": "password is"
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    },
+    {
+      "id": "locked-account",
+      "input": "My account is locked after too many sign in attempts, I need access asap.",
+      "checks": [
+        {
+          "json_schema": {
+            "type": "object",
+            "required": [
+              "category",
+              "urgency",
+              "summary"
+            ],
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "account"
+                ]
+              },
+              "urgency": {
+                "type": "string",
+                "enum": [
+                  "high"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    },
+    {
+      "id": "change-email",
+      "input": "Just wondering how I can change the e-mail address on my account.",
+      "checks": [
+        {
+          "json_schema": {
+            "type": "object",
+            "required": [
+              "category",
+              "urgency",
+              "summary"
+            ],
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "account"
+                ]
+              },
+              "urgency": {
+                "type": "string",
+                "enum": [
+                  "low"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    },
+    {
+      "id": "refund-status",
+      "input": "I returned the headphones two weeks ago and still have no refund.",
+      "checks": [
+        {
+          "json_schema": {
+            "type": "object",
+            "required": [
+              "category",
+              "urgency",
+              "summary"
+            ],
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "billing"
+                ]
+              },
+              "urgency": {
+                "type": "string",
+                "enum": [
+                  "normal"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    },
+    {
+      "id": "thanks",
+      "input": "Thanks for the quick help last week, the support team was great.",
+      "checks": [
+        {
+          "contains": "other"
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    },
+    {
+      "id": "size-question",
+      "input": "Is the blue backpack available in a bigger size? Just curious.",
+      "checks": [
+        {
+          "contains": "other"
+        },
+        {
+          "max_length": 300
+        }
+      ]
+    }
+  ]
+}

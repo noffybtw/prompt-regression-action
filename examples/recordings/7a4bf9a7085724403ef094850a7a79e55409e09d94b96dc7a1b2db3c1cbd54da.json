@@ -1,0 +1,10 @@
+{
+  "digest": "7a4bf9a7085724403ef094850a7a79e55409e09d94b96dc7a1b2db3c1cbd54da",
+  "case_id": "thanks",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "{\"category\": \"other\", \"urgency\": \"normal\", \"summary\": \"Thanks for the quick help last week, the support team was great.\"}"
+}

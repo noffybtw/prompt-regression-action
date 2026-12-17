@@ -1,0 +1,10 @@
+{
+  "digest": "55dd408659af00996b2fa57678bd58776d7a6825a1f77b60a984cae185a746f2",
+  "case_id": "wrong-address",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about shipping and looks high priority. The customer wrote: The parcel went to the wrong address, it is urgent. Please have a look when possible."
+}

@@ -1,0 +1,10 @@
+{
+  "digest": "0fffb941609e51756f55793f3fae3ea10265c48e5878115672abb006e6fbc2a5",
+  "case_id": "reset-link",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about account and looks normal priority. The customer wrote: I forgot my password and the reset link does not work. Please have a look when possible."
+}

@@ -1,0 +1,10 @@
+{
+  "digest": "2b0d654a7e631575b4d338439ee998a6a0d3b3af7c32789e472bfb68ad7c7654",
+  "case_id": "refund-status",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about billing and looks normal priority. The customer wrote: I returned the headphones two weeks ago and still have no refund. Please have a look when possible."
+}

@@ -1,0 +1,10 @@
+{
+  "digest": "31018d24a38050811f3ec5baa609f364d1cb424c3c92db65d1b0fd786f95aad4",
+  "case_id": "locked-account",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "{\"category\": \"account\", \"urgency\": \"high\", \"summary\": \"My account is locked after too many sign in attempts, I need access asap.\"}"
+}

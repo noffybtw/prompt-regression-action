@@ -1,0 +1,10 @@
+{
+  "digest": "ae3dfc3676d1c136114ae7af55deb4b78574cfe5a1a239f6664ecb04002a6c65",
+  "case_id": "double-charge",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "{\"category\": \"billing\", \"urgency\": \"high\", \"summary\": \"I was charged twice for my order last night. Please fix this immediately.\"}"
+}

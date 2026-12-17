@@ -1,0 +1,10 @@
+{
+  "digest": "d49acac8565d21be142a5d9b08b272fbf0eaba6a862e0f5a53321565883cbfec",
+  "case_id": "double-charge",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about billing and looks high priority. The customer wrote: I was charged twice for my order last night. Please fix this immediately. Please have a look when possible."
+}

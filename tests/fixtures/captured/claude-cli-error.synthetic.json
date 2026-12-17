@@ -1,0 +1,8 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": true,
+  "result": "Invalid API key - please log in",
+  "total_cost_usd": 0,
+  "modelUsage": {}
+}

@@ -1,0 +1,10 @@
+{
+  "digest": "f9c013f3df5acfa7f72663ab8f175b1cb9f2b01f4fbc6bfa7aef2ceda2f12536",
+  "case_id": "wrong-address",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "{\"category\": \"shipping\", \"urgency\": \"high\", \"summary\": \"The parcel went to the wrong address, it is urgent.\"}"
+}

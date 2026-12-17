@@ -1,0 +1,10 @@
+{
+  "digest": "232404a284ee83fcac2b69a7fb8ea189425631438c7bb1fb39806eae2c878489",
+  "case_id": "reset-link",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "{\"category\": \"account\", \"urgency\": \"normal\", \"summary\": \"I forgot my password and the reset link does not work.\"}"
+}

@@ -1,0 +1,10 @@
+{
+  "digest": "cc53181b1983713db38570bf26ccc5f2999a3c04c167b6e8589d099ac6ec036f",
+  "case_id": "late-parcel",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about shipping and looks normal priority. The customer wrote: My package was supposed to arrive on Monday and the tracking page has not changed for a week. Please have a look when possible."
+}

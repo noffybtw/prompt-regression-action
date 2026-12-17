@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 1870,
+  "stop_reason": "end_turn",
+  "session_id": "5e2f0c1a-7b3d-4c9e-9a10-2d4b6f8e0a13",
+  "total_cost_usd": 0.0187,
+  "usage": {
+    "input_tokens": 9,
+    "cache_creation_input_tokens": 2750,
+    "cache_read_input_tokens": 9400,
+    "output_tokens": 41,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 2750,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "invented-geo",
+    "iterations": [
+      {
+        "input_tokens": 9,
+        "output_tokens": 41,
+        "cache_read_input_tokens": 9400,
+        "cache_creation_input_tokens": 2750,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2750
+        },
+        "type": "invented-iteration"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 9,
+      "outputTokens": 41,
+      "cacheReadInputTokens": 9400,
+      "cacheCreationInputTokens": 2750,
+      "webSearchRequests": 0,
+      "costUSD": 0.0187,
+      "contextWindow": 190000,
+      "maxOutputTokens": 30000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 2750,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "invented-provider",
+      "costBasis": "invented-basis"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "invented-reason",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "{\"category\": \"billing\", \"urgency\": \"high\", \"summary\": \"Charged twice.\"}",
+  "ttft_ms": 760,
+  "type": "result",
+  "duration_ms": 2150,
+  "uuid": "c81d4e7a-0b92-4f65-b3a8-91e5d7c2a604",
+  "ttft_stream_ms": 810,
+  "time_to_request_ms": 95,
+  "first_content_frame_ms": 830,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

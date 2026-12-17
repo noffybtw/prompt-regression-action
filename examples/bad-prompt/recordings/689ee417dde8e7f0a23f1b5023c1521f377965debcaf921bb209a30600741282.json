@@ -1,0 +1,10 @@
+{
+  "digest": "689ee417dde8e7f0a23f1b5023c1521f377965debcaf921bb209a30600741282",
+  "case_id": "invoice-copy",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "This message is about billing and looks low priority. The customer wrote: Could you send me a copy of the invoice for my last order when you can? Please have a look when possible."
+}

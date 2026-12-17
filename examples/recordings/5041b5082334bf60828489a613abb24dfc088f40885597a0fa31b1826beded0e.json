@@ -1,0 +1,10 @@
+{
+  "digest": "5041b5082334bf60828489a613abb24dfc088f40885597a0fa31b1826beded0e",
+  "case_id": "refund-status",
+  "model": "claude-sonnet-5-5",
+  "reported_model": "claude-sonnet-5-5",
+  "provider": "fake",
+  "ts": "2026-12-17T06:49:51Z",
+  "project": "prompt-regression-action",
+  "output": "{\"category\": \"billing\", \"urgency\": \"normal\", \"summary\": \"I returned the headphones two weeks ago and still have no refund.\"}"
+}

@@ -1,0 +1,6 @@
+{
+  "origin": "synthetic and reduced: an error envelope has is_error true with subtype success and an empty modelUsage (seen in the wave 0 capture of a failed login); only the keys the provider reads are kept, values invented",
+  "command": "same as claude-cli-success.synthetic.meta.json",
+  "date": "2026-12-17",
+  "tool_version": "claude CLI 2.1.318"
+}

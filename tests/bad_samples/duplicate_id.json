@@ -1,0 +1,7 @@
+{
+  "model": "test-model",
+  "cases": [
+    {"id": "same-id", "input": "first message", "checks": [{"contains": "x"}]},
+    {"id": "same-id", "input": "second message", "checks": [{"contains": "y"}]}
+  ]
+}
