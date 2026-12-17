@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "model": "claude-sonnet-5-5",
+  "cases": [
+    {
+      "id": "double-charge",
+      "status": "pass",
+      "failures": []
+    },
+    {
+      "id": "invoice-copy",
+      "status": "pass",
+      "failures": []
+    },
+    {
+      "id": "late-parcel",
+      "status": "fail",
+      "failures": [
+        "json_schema: $.urgency: not one of the allowed values"
+      ]
+    },
+    {
+      "id": "wrong-address",
+      "status": "pass",
+      "failures": []
+    },
+    {
+      "id": "reset-link",
+      "status": "pass",
+      "failures": []
+    },
+    {
+      "id": "locked-account",
+      "status": "pass",
+      "failures": []
+    },
+    {
+      "id": "change-email",
+      "status": "pass",
+      "failures": []
+    },
+    {
+      "id": "refund-status",
+      "status": "pass",
+      "failures": []
+    },
+    {
+      "id": "thanks",
+      "status": "pass",
+      "failures": []
+    },
+    {
+      "id": "size-question",
+      "status": "pass",
+      "failures": []
+    }
+  ]
+}

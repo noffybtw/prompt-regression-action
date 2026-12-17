@@ -281,7 +281,9 @@ def live_md_commands():
 
 
 def test_the_live_md_commands_run_as_written_within_the_cap(tmp_path, monkeypatch):
-    shutil.copytree(ROOT / "examples", tmp_path / "examples")
+    # without the committed live recordings, as before the run (a real recording is never redone)
+    ignore = shutil.ignore_patterns("recordings")
+    shutil.copytree(ROOT / "examples", tmp_path / "examples", ignore=ignore)
     monkeypatch.chdir(tmp_path)
     runner = FakeRunner(envelope('{"category": "billing", "urgency": "high", "summary": "s"}'))
     commands = live_md_commands()

@@ -95,7 +95,8 @@
               "urgency": {
                 "type": "string",
                 "enum": [
-                  "normal"
+                  "normal",
+                  "high"
                 ]
               },
               "summary": {

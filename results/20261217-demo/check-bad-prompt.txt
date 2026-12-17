@@ -1,13 +1,13 @@
 FAIL  double-charge: output is not valid JSON
 FAIL  invoice-copy: output is not valid JSON
-FAIL  late-parcel: output is not valid JSON
-FAIL  wrong-address: output is not valid JSON; output does not match /"urgency":\s*"high"/
+FAIL  late-parcel: output is not valid JSON; output is 485 characters, the limit is 300
+FAIL  wrong-address: output is not valid JSON; output does not match /"urgency":\s*"high"/; output is 330 characters, the limit is 300
 FAIL  reset-link: output is not valid JSON
 FAIL  locked-account: output is not valid JSON
-FAIL  change-email: output is not valid JSON
-FAIL  refund-status: output is not valid JSON
+FAIL  change-email: output is not valid JSON; output is 338 characters, the limit is 300
+FAIL  refund-status: output is not valid JSON; output is 588 characters, the limit is 300
 PASS  thanks
 PASS  size-question
 2 of 10 cases passed
-recordings made by: fake
+recordings made by: claude-cli
 exit code: 1

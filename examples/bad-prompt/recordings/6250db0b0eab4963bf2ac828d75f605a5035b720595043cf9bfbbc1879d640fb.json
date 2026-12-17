@@ -3,8 +3,107 @@
   "case_id": "change-email",
   "model": "claude-sonnet-5-5",
   "reported_model": "claude-sonnet-5-5",
-  "provider": "fake",
-  "ts": "2026-12-17T06:49:51Z",
+  "provider": "claude-cli",
+  "ts": "2026-12-17T07:42:11Z",
   "project": "prompt-regression-action",
-  "output": "This message is about account and looks low priority. The customer wrote: Just wondering how I can change the e-mail address on my account. Please have a look when possible."
+  "output": "**Category:** Account\n\n**Urgency:** Low\n\n**Summary:** The customer is asking how to change the email address associated with their account. It's a general how-to question with no problem or time pressure mentioned. Support can reply with the steps for updating the email in account settings, plus any verification step the store requires.",
+  "envelope": {
+    "duration_api_ms": 1299,
+    "stop_reason": "end_turn",
+    "session_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee1",
+    "total_cost_usd": 0.003404,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 610,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 96,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 610,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 96,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 610,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 610
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 96,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 610,
+        "webSearchRequests": 0,
+        "costUSD": 0.003404,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Category:** Account\n\n**Urgency:** Low\n\n**Summary:** The customer is asking how to change the email address associated with their account. It's a general how-to question with no problem or time pressure mentioned. Support can reply with the steps for updating the email in account settings, plus any verification step the store requires.",
+    "ttft_ms": 1470,
+    "type": "result",
+    "duration_ms": 1510,
+    "uuid": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee2",
+    "ttft_stream_ms": 830,
+    "time_to_request_ms": 275,
+    "first_content_frame_ms": 831,
+    "queued_turn_count": 0,
+    "result_index": 0
+  }
 }

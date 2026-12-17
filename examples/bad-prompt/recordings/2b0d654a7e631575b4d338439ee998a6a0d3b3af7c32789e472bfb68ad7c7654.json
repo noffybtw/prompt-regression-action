@@ -3,8 +3,107 @@
   "case_id": "refund-status",
   "model": "claude-sonnet-5-5",
   "reported_model": "claude-sonnet-5-5",
-  "provider": "fake",
-  "ts": "2026-12-17T06:49:51Z",
+  "provider": "claude-cli",
+  "ts": "2026-12-17T07:42:16Z",
   "project": "prompt-regression-action",
-  "output": "This message is about billing and looks normal priority. The customer wrote: I returned the headphones two weeks ago and still have no refund. Please have a look when possible."
+  "output": "**Category:** Billing\n\n**Urgency:** Normal. The customer has waited two weeks for a refund on a returned item, which is worth following up on soon. There is no sign of a threat to escalate (chargeback, legal action) or of financial hardship. If the return window or refund policy promises a faster turnaround, bump this to high.\n\n**Summary:** The customer returned a pair of headphones two weeks ago and has not yet received the refund. Suggested next steps: confirm the return was received at the warehouse, check whether the refund was issued, and reply to the customer with the status.",
+  "envelope": {
+    "duration_api_ms": 2144,
+    "stop_reason": "end_turn",
+    "session_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee1",
+    "total_cost_usd": 0.004308,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 611,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 186,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 611,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 186,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 611,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 611
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 186,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 611,
+        "webSearchRequests": 0,
+        "costUSD": 0.004308,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "**Category:** Billing\n\n**Urgency:** Normal. The customer has waited two weeks for a refund on a returned item, which is worth following up on soon. There is no sign of a threat to escalate (chargeback, legal action) or of financial hardship. If the return window or refund policy promises a faster turnaround, bump this to high.\n\n**Summary:** The customer returned a pair of headphones two weeks ago and has not yet received the refund. Suggested next steps: confirm the return was received at the warehouse, check whether the refund was issued, and reply to the customer with the status.",
+    "ttft_ms": 2316,
+    "type": "result",
+    "duration_ms": 2428,
+    "uuid": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee2",
+    "ttft_stream_ms": 895,
+    "time_to_request_ms": 311,
+    "first_content_frame_ms": 895,
+    "queued_turn_count": 0,
+    "result_index": 0
+  }
 }

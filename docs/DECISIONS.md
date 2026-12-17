@@ -17,7 +17,10 @@ no comments. The case schema is the documented subset of agent-eval-harness, wri
 
 Any other field, an unknown grader name, a duplicate id or a duplicate JSON key is refused: one
 error line on standard error, exit code two, no traceback. Checks are not part of the recording
-key, so a check can be tightened or corrected without recording again.
+key, so a check can be tightened or corrected without recording again. The live run used this once:
+`late-parcel` allowed only `normal` urgency, the model answered `high` for a parcel a week late,
+a fair reading of the input and one of the values the prompt allows; the case was stricter than
+the prompt, so it now allows `normal` or `high` (docs/LIVE.md).
 
 ## Recording key
 `key = sha256(JSON array [model, prompt text, case input])`, UTF-8, compact separators,
@@ -54,7 +57,8 @@ not detected; there is no time limit, case files are trusted input.
 ## Recording providers
 - `fake`: a deterministic keyword triage that follows the output instruction of the prompt (the
   answer is JSON when the prompt text mentions JSON, a plain sentence otherwise). It exists for
-  the offline demo and the tests. Its recordings carry `"provider": "fake"` and the summary says
+  the tests and for recording without a model; the committed examples hold the live `claude-cli`
+  recordings of docs/LIVE.md. Its recordings carry `"provider": "fake"` and the summary says
   who made the recordings. A real provider replaces a fake recording of the same key; the fake
   provider never replaces a real recording, not even with `--force` (the case is kept, and
   `--force` prints one line per such case on standard error). `record` has no default provider:

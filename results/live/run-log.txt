@@ -1,0 +1,61 @@
+# prompt-regression command lines of docs/LIVE.md and their output, as run on 2026-12-17 from a clone of commit 5b14418 (job log lines 7-66; the '===' times are the host clock, one hour ahead of UTC; calls.jsonl has the UTC times)
+=== 08:40:46 prompt-regression preflight --provider claude-cli --calls results/live/calls.jsonl --budget 30
+preflight ok: model claude-sonnet-5-5, 1 counted call(s)
+=== rc=0 calls=1
+=== 08:40:55 prompt-regression record examples --provider claude-cli --calls results/live/calls.jsonl --budget 30 --timeout 400
+recorded double-charge (claude-cli)
+recorded invoice-copy (claude-cli)
+recorded late-parcel (claude-cli)
+recorded wrong-address (claude-cli)
+recorded reset-link (claude-cli)
+recorded locked-account (claude-cli)
+recorded change-email (claude-cli)
+recorded refund-status (claude-cli)
+recorded thanks (claude-cli)
+recorded size-question (claude-cli)
+10 recorded, 0 kept as they were
+=== rc=0 calls=11
+=== 08:41:40 prompt-regression check examples --write-results results/live/good-results.json --summary-file results/live/good-summary.md
+PASS  double-charge
+PASS  invoice-copy
+FAIL  late-parcel: json_schema: $.urgency: not one of the allowed values
+PASS  wrong-address
+PASS  reset-link
+PASS  locked-account
+PASS  change-email
+PASS  refund-status
+PASS  thanks
+PASS  size-question
+9 of 10 cases passed
+recordings made by: claude-cli
+=== rc=1 calls=11
+=== 08:41:40 prompt-regression record examples/bad-prompt --provider claude-cli --calls results/live/calls.jsonl --budget 30 --timeout 400
+recorded double-charge (claude-cli)
+recorded invoice-copy (claude-cli)
+recorded late-parcel (claude-cli)
+recorded wrong-address (claude-cli)
+recorded reset-link (claude-cli)
+recorded locked-account (claude-cli)
+recorded change-email (claude-cli)
+recorded refund-status (claude-cli)
+recorded thanks (claude-cli)
+recorded size-question (claude-cli)
+10 recorded, 0 kept as they were
+=== rc=0 calls=21
+=== 08:42:25 prompt-regression check examples/bad-prompt --baseline results/live/good-results.json --summary-file results/live/bad-summary.md
+FAIL  double-charge: output is not valid JSON
+FAIL  invoice-copy: output is not valid JSON
+FAIL  late-parcel: output is not valid JSON; output is 485 characters, the limit is 300
+FAIL  wrong-address: output is not valid JSON; output does not match /"urgency":\s*"high"/; output is 330 characters, the limit is 300
+FAIL  reset-link: output is not valid JSON
+FAIL  locked-account: output is not valid JSON
+FAIL  change-email: output is not valid JSON; output is 338 characters, the limit is 300
+FAIL  refund-status: output is not valid JSON; output is 588 characters, the limit is 300
+PASS  thanks
+PASS  size-question
+2 of 10 cases passed
+recordings made by: claude-cli
+=== rc=1 calls=21
+=== e-mail left in examples/ results/ (expect none):
+=== grep rc=1 (1 = none)
+files changed: 21

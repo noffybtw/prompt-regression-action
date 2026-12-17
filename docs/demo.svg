@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="752" height="304" viewBox="0 0 752 304" font-family="monospace" font-size="13" fill="#24292f">
-  <rect width="752" height="304" fill="#f6f8fa" stroke="#d0d7de"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1104" height="304" viewBox="0 0 1104 304" font-family="monospace" font-size="13" fill="#24292f">
+  <rect width="1104" height="304" fill="#f6f8fa" stroke="#d0d7de"/>
   <text x="16" y="28" xml:space="preserve">$ prompt-regression check examples/bad-prompt</text>
   <text x="16" y="48" xml:space="preserve">FAIL  double-charge: output is not valid JSON</text>
   <text x="16" y="68" xml:space="preserve">FAIL  invoice-copy: output is not valid JSON</text>
-  <text x="16" y="88" xml:space="preserve">FAIL  late-parcel: output is not valid JSON</text>
-  <text x="16" y="108" xml:space="preserve">FAIL  wrong-address: output is not valid JSON; output does not match /"urgency":\s*"high"/</text>
+  <text x="16" y="88" xml:space="preserve">FAIL  late-parcel: output is not valid JSON; output is 485 characters, the limit is 300</text>
+  <text x="16" y="108" xml:space="preserve">FAIL  wrong-address: output is not valid JSON; output does not match /"urgency":\s*"high"/; output is 330 characters, the limit is 300</text>
   <text x="16" y="128" xml:space="preserve">FAIL  reset-link: output is not valid JSON</text>
   <text x="16" y="148" xml:space="preserve">FAIL  locked-account: output is not valid JSON</text>
-  <text x="16" y="168" xml:space="preserve">FAIL  change-email: output is not valid JSON</text>
-  <text x="16" y="188" xml:space="preserve">FAIL  refund-status: output is not valid JSON</text>
+  <text x="16" y="168" xml:space="preserve">FAIL  change-email: output is not valid JSON; output is 338 characters, the limit is 300</text>
+  <text x="16" y="188" xml:space="preserve">FAIL  refund-status: output is not valid JSON; output is 588 characters, the limit is 300</text>
   <text x="16" y="208" xml:space="preserve">PASS  thanks</text>
   <text x="16" y="228" xml:space="preserve">PASS  size-question</text>
   <text x="16" y="248" xml:space="preserve">2 of 10 cases passed</text>
-  <text x="16" y="268" xml:space="preserve">recordings made by: fake</text>
+  <text x="16" y="268" xml:space="preserve">recordings made by: claude-cli</text>
   <text x="16" y="288" xml:space="preserve">exit code: 1</text>
 </svg>

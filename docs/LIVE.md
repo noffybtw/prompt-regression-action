@@ -1,7 +1,33 @@
 # Live recording (part two): how to replace the fake recordings with real ones
 
-Not run yet. Everything below is the exact plan; the committed recordings in `examples/` are
-fake ones (`"provider": "fake"`) until it has been run once.
+Run once, on 2026-12-17 from 07:40:46 to 07:42:20 UTC, from a clone of commit 5b14418: the commands
+below as written, one after another, with the Claude Code CLI 2.1.318 (model claude-sonnet-5-5,
+subscription login, not the paid API). The committed recordings in `examples/` are the ones it
+wrote (`"provider": "claude-cli"`); the fake ones and their rows are in the history. The numbers
+are rows R7 to R11 of [RESULTS.md](RESULTS.md) (environment E2); the raw files are in `results/live/`.
+
+## What happened
+- Step 0: `preflight ok`, one counted call.
+- Step 1: ten recorded. The first `check` passed nine of ten cases: `late-parcel` failed with
+  `json_schema: $.urgency: not one of the allowed values`. The model answered `"urgency":"high"` for
+  "supposed to arrive on Monday ... has not changed for a week"; the case allowed only `normal`,
+  while the prompt allows low, normal and high. That is the too-strict check the rules below name:
+  the case now allows `normal` or `high` (both `cases.json` files, docs/DECISIONS.md says why). No
+  recording went stale (checks are not part of the key) and no call was made for the re-check.
+  Both counts are kept: the first check as `results/live/first-check/` (copied before anything was
+  re-run), the re-check as `results/live/good-results.json` and `good-summary.md`.
+- Step 2: ten recorded. The bad prompt passed two of ten cases, exit code one, as planned: eight
+  answers are not valid JSON, four of them are also longer than the 300-character limit; the two
+  content-only cases pass. The summary is `results/live/bad-summary.md`.
+- Step 3: the `grep` printed nothing. Calls used: 21 of 30, no retry (`results/live/calls.jsonl`:
+  one `preflight`, twenty `call`).
+- `results/live/run-log.txt` holds the command lines and their output as they were printed.
+- Each recording keeps the CLI envelope, `total_cost_usd` included: an API-equivalent figure
+  reported by the CLI, not money paid under the subscription. No cost or latency row is kept.
+- The action run time exists only after the first CI run on GitHub: it is on the Actions page of
+  the repository and is not quoted as a number here.
+
+The plan as it was written before the run follows unchanged, except the rule on the run time.
 
 ## Budget
 One counter file for every command below, hard cap thirty counted calls. Retries count.
@@ -46,8 +72,8 @@ grep -rEl '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}' examples results
 - If a step-1 case fails with the real model, the likely cause is a check that is too strict.
   Checks are not part of the key: edit `cases.json` (in both example folders, they must stay
   identical) and run `check` again, no new call is needed. Report the pass counts as they come out.
-- The pass counts per prompt version and the action run time from the Actions API go to
-  `docs/RESULTS.md` as rows with the raw files in `results/live/`; the fake recordings and their
-  rows stay in history.
+- The pass counts per prompt version go to `docs/RESULTS.md` as rows with the raw files in
+  `results/live/`; the fake recordings and their rows stay in history. The action run time is not
+  a row: it is on the Actions page after the first CI run on GitHub.
 - Recordings are masked when they are written (`session_id`, `uuid`, every e-mail address); the
   `grep` in step 3 double-checks it.
