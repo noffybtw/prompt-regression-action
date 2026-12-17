@@ -90,3 +90,23 @@ def test_bad_sample_bad_schema_grader_must_not_pass_prose():
     with pytest.raises(ValueError):
         parse_json_output("The category is billing and the urgency is high.")
     assert failures("The category is billing.", "json_schema", SCHEMA)
+
+
+def test_only_a_json_code_fence_is_accepted():
+    (found,) = failures(f"```python\n{GOOD}\n```", "json_schema", SCHEMA)
+    assert found == "output is not valid JSON"
+
+
+def test_a_type_list_accepts_any_of_the_listed_types():
+    schema = {"type": ["string", "null"]}
+    assert schema_problem("x", schema) is None and schema_problem(None, schema) is None
+    assert schema_problem(3, schema) == "$: expected string or null"
+
+
+def test_enum_keeps_true_and_one_apart():
+    assert schema_problem(True, {"enum": [1]}) == "$: not one of the allowed values"
+    assert schema_problem(1, {"enum": [True]}) == "$: not one of the allowed values"
+    assert schema_problem([True], {"enum": [[1]]}) == "$: not one of the allowed values"
+    assert schema_problem(1, {"enum": [1]}) is None
+    assert schema_problem(True, {"enum": [True]}) is None
+    assert schema_problem({"a": [1]}, {"enum": [{"a": [1]}]}) is None

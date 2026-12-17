@@ -9,5 +9,6 @@ STALE refund-status: no recording for this prompt and input
 STALE thanks: no recording for this prompt and input
 STALE size-question: no recording for this prompt and input
 0 of 10 cases passed
-prompt-regression: recordings stale, run `prompt-regression record` locally and commit the new files in the recordings folder
+recordings made by: none
+prompt-regression: recordings stale, run `prompt-regression record <dir> --provider claude-cli` locally and commit the new files in the recordings folder
 exit code: 1

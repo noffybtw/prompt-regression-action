@@ -39,18 +39,52 @@ def recording_key(model: str, prompt: str, case_input: str) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def scrub(value: Any) -> Any:
-    """A copy with session_id / uuid values replaced and every e-mail address masked, any depth."""
+def _raw_ids(value: Any, found: dict[str, str]) -> dict[str, str]:
+    """{raw session_id / uuid value: its placeholder}, collected at any depth."""
+    if isinstance(value, list):
+        for v in value:
+            _raw_ids(v, found)
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            if k in PLACEHOLDERS and isinstance(v, str):
+                found[v] = PLACEHOLDERS[k]
+            _raw_ids(v, found)
+    return found
+
+
+def _mask_key(key: Any, ids: dict[str, str], taken: dict) -> Any:
+    if not isinstance(key, str):
+        return key
+    name = base = ids.get(key) or EMAIL.sub(EMAIL_PLACEHOLDER, key)
+    n = 1
+    while name in taken:  # two masked keys of one object must not overwrite each other
+        n += 1
+        name = f"{base}#{n}"
+    return name
+
+
+def _scrub(value: Any, ids: dict[str, str]) -> Any:
     if isinstance(value, str):
         return EMAIL.sub(EMAIL_PLACEHOLDER, value)
     if isinstance(value, list):
-        return [scrub(v) for v in value]
+        return [_scrub(v, ids) for v in value]
     if isinstance(value, dict):
-        return {
-            k: PLACEHOLDERS[k] if k in PLACEHOLDERS and v is not None else scrub(v)
-            for k, v in value.items()
-        }
+        out: dict = {}
+        for k, v in value.items():
+            out[_mask_key(k, ids, out)] = (
+                PLACEHOLDERS[k] if k in PLACEHOLDERS and v is not None else _scrub(v, ids)
+            )
+        return out
     return value
+
+
+def scrub(value: Any) -> Any:
+    """A copy with session_id / uuid values replaced and every e-mail address masked, any depth.
+
+    Object keys are masked too: an e-mail address in a key becomes `<email>`, and a key equal
+    to a raw session_id / uuid value of the same record becomes that value's placeholder.
+    """
+    return _scrub(value, _raw_ids(value, {}))
 
 
 def recording_path(directory: Path, key: str) -> Path:

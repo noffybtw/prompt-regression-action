@@ -33,6 +33,10 @@ def test_self_test_runs_the_action_twice_and_asserts_the_red_run_names_the_case(
     assert "path: examples/bad-prompt" in text and "continue-on-error: true" in text
     assert "steps.bad.outcome" in text and "double-charge" in text
     assert "steps.good.outcome" in text
+    # the composite outputs are read too: the README outputs table is what the self-test checks
+    assert "BAD_RESULT: ${{ steps.bad.outputs.result }}" in text
+    assert "GOOD_RESULT: ${{ steps.good.outputs.result }}" in text
+    assert 'test "$BAD_RESULT" = fail' in text and 'test "$GOOD_RESULT" = pass' in text
 
 
 def test_action_is_composite_takes_inputs_only_through_env_and_has_no_setup_step():

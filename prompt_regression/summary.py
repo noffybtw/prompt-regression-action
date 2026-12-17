@@ -7,7 +7,8 @@ from .engine import FAIL, PASS, STALE, Results
 
 STALE_HELP = (
     "Recordings are stale: the prompt, the model or a case input changed since the outputs were "
-    "recorded. Run `prompt-regression record` locally and commit the new recordings."
+    "recorded. Run `prompt-regression record <dir> --provider claude-cli` locally and commit "
+    "the new recordings."
 )
 SHOWN = 90
 

@@ -20,13 +20,14 @@ BAD = EXAMPLES / "bad-prompt"
 def test_examples_pass_every_case_with_exit_zero():
     code, out, err = run(["check", EXAMPLES])
     assert (code, err) == (0, "") and "10 of 10 cases passed" in out
+    assert out.splitlines()[-1] == "recordings made by: fake"
 
 
 def test_bad_prompt_example_fails_naming_the_case_and_the_grader():
     code, out, _ = run(["check", BAD])
     assert code == 1
     assert "FAIL  double-charge: output is not valid JSON" in out
-    assert "2 of 10 cases passed" in out
+    assert "2 of 10 cases passed" in out and "recordings made by: fake" in out
 
 
 def test_the_bad_prompt_differs_from_the_good_one_only_by_the_json_instruction():
@@ -114,3 +115,4 @@ def test_demo_svg_shows_the_real_output_of_the_red_example():
         "$ prompt-regression check examples/bad-prompt",
         *raw_output(["check", BAD]).splitlines(),
     ]
+    assert "recordings made by: fake" in shown  # the picture says the recordings are fake

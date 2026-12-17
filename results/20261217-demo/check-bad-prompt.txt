@@ -9,4 +9,5 @@ FAIL  refund-status: output is not valid JSON
 PASS  thanks
 PASS  size-question
 2 of 10 cases passed
+recordings made by: fake
 exit code: 1

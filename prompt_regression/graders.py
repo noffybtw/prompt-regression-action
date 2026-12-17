@@ -34,12 +34,24 @@ def parse_json_output(text: str) -> Any:
     return json.loads(body, parse_constant=_reject_constant)
 
 
+def same_value(a: Any, b: Any) -> bool:
+    """JSON equality: true and 1 differ (Python's == says they are equal), at any depth."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(same_value, a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same_value(a[k], b[k]) for k in a)
+    return a == b
+
+
 def schema_problem(value: Any, schema: dict, path: str = "$") -> str | None:
     """First mismatch of value against the schema subset, or None."""
     kind = schema.get("type")
-    if kind is not None and not TYPE_CHECKS[kind](value):
-        return f"{path}: expected {kind}"
-    if "enum" in schema and value not in schema["enum"]:
+    kinds = kind if isinstance(kind, list) else [kind] if kind is not None else []
+    if kinds and not any(TYPE_CHECKS[k](value) for k in kinds):
+        return f"{path}: expected {' or '.join(kinds)}"
+    if "enum" in schema and not any(same_value(value, e) for e in schema["enum"]):
         return f"{path}: not one of the allowed values"
     if isinstance(value, dict):
         for key in schema.get("required", []):

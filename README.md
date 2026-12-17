@@ -33,7 +33,9 @@ Pin the action to a commit SHA instead of `main` once you depend on it. The fold
 shown in [examples/](examples/): `prompt.md` (the prompt, used as the system prompt),
 `cases.json` ([docs/DECISIONS.md](docs/DECISIONS.md) says why JSON), `recordings/` (one file per
 case, named by its key). To record locally: clone this repository, `pip install -e .`, then
-`prompt-regression record prompts/triage --provider claude-cli`, and commit the new files.
+`prompt-regression record prompts/triage --provider claude-cli --calls results/calls.jsonl`, and
+commit the new files. `record` has no default provider, a live provider needs the `--calls`
+counter file, and `--budget` is refused above the hard cap of thirty counted calls per counter file.
 
 ### Inputs and outputs
 | Input | Default | Meaning |
@@ -91,16 +93,19 @@ Longer notes: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Failure modes and limits
 - No live run yet. The recordings in examples/ are marked "fake recordings, replaced by real ones in part two": a keyword-based fake provider wrote them, so their pass and fail counts show that the action works, not how a model behaves. Part two (docs/LIVE.md) records real outputs under a hard cap of thirty counted calls.
-- The `claude-cli` provider was never called from this repository. Its tests use an injected runner and a synthetic envelope that follows the key structure of a live success envelope; real exit codes, error envelopes and timing are not seen. The system text (the prompt) goes on the command line and is visible in the process list. Every e-mail address in a stored recording is masked as `<email>`, because the CLI can pass the account e-mail to the model; other personal data in an answer is not detected.
+- The `claude-cli` provider was never called from this repository. Its tests use an injected runner and a synthetic envelope that follows the key structure of a live success envelope; real exit codes, error envelopes and timing are not seen. The system text (the prompt) goes on the command line and is visible in the process list. Every e-mail address in a stored recording, in values and in object keys, is masked as `<email>`, because the CLI can pass the account e-mail to the model; other personal data in an answer is not detected.
 - The action and both workflows were not run on a GitHub runner (no GitHub call was made): the pinned action SHAs, `github.action_path`, composite outputs next to `continue-on-error` and the self-test assertions are checked as text by tests only.
 - The key covers model, prompt text and case input only. Temperature, tools, retrieved context and the CLI version are not part of it. A model that answers differently each time is recorded once per key, so a green run says the recorded answer passes, not that every future answer would.
 - Comparison with the base branch uses a results file you give it; the action does not fetch the base branch. A case removed in the pull request is listed as removed and does not fail the run.
-- `json_schema` supports `type`, `required`, `properties`, `items` and `enum` only; an unknown keyword is refused. A regex that repeats a group holding a repeat is refused, other slow patterns are not, and a regex has no time limit: case files are trusted input.
+- `json_schema` supports `type` (one type name or a list of them), `required`, `properties`, `items` and `enum` only; an unknown keyword is refused, and `enum` keeps `true` apart from the number one. A regex in which a repeat that can match more than once (`*`, `+`, `{m,n}`) holds another such repeat, at any depth of groups, is refused: `(a+)+`, `((a+))+`, `(a{m,n})+`, `(?:a*)*`. The guard walks the pattern parsed by the standard library's internal `re._parser`, so it needs Python 3.11 or newer. Other slow patterns are not refused, for example overlapping alternatives such as `(a|aa)+$`, and a regex has no time limit: case files are trusted input.
+- Recordings are trusted input too: a hand-written recording file with the right `digest` passes, and its `provider` field is not verified.
 - `record` uses file locks and is POSIX only; `check` has no such need. The package is not published to PyPI.
+- Tests ran on Linux with Python 3.12 only; no macOS, Windows or other Python version was tried.
+- The mermaid block and docs/demo.svg were not rendered by GitHub: the svg is checked as text by a test that compares it with a fresh run of the red example, and the mermaid block was only read.
 - Sample size: ten cases and two prompt versions. A suite this small moves by whole cases.
 
 ## Run it
-`pip install -e . && prompt-regression check examples` (offline; the second command, `prompt-regression check examples/bad-prompt`, is the red example and exits non-zero naming the failing cases). Record again with the fake provider: `prompt-regression record examples --provider fake`. Live, optional, counts toward the cap: see [docs/LIVE.md](docs/LIVE.md).
+`pip install -e . && prompt-regression check examples` (offline; the second command, `prompt-regression check examples/bad-prompt`, is the red example and exits non-zero naming the failing cases). Record again with the fake provider: `prompt-regression record examples --provider fake` (`record` has no default provider; the fake one never replaces a real recording, not even with `--force`). Live, optional, counts toward the cap: see [docs/LIVE.md](docs/LIVE.md).
 
 ## Stack
 - Python standard library only at runtime

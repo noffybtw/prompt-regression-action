@@ -34,8 +34,8 @@ from .summary import render
 
 PROG = "prompt-regression"
 STALE_LINE = (
-    "recordings stale, run `prompt-regression record` locally and commit the new files in "
-    "the recordings folder"
+    "recordings stale, run `prompt-regression record <dir> --provider claude-cli` locally and "
+    "commit the new files in the recordings folder"
 )
 
 
@@ -91,6 +91,7 @@ def cmd_check(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
     failed = len(results.by_status(FAIL))
     stale = len(results.by_status(STALE))
     print(f"{passed} of {len(results.cases)} cases passed", file=out)
+    print(f"recordings made by: {', '.join(results.providers) or 'none'}", file=out)
     markdown = render(results, changes, args.title or "")
     for target in args.summary or []:
         with open(target, "a", encoding="utf-8") as handle:
@@ -112,6 +113,19 @@ def cmd_check(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
     if stale:
         print(f"{PROG}: {STALE_LINE}", file=err)
     return 0 if results.ok else 1
+
+
+def need_live_args(args: argparse.Namespace) -> None:
+    """record names its provider; claude-cli (and so preflight) needs the counter file."""
+    if args.command == "preflight" and args.provider != "claude-cli":
+        raise UsageError("preflight needs --provider claude-cli")
+    if args.provider is None:
+        raise UsageError(
+            "record needs --provider claude-cli (real answers) or --provider fake "
+            "(an offline stand-in)"
+        )
+    if args.provider == "claude-cli" and not args.calls:
+        raise UsageError("--provider claude-cli needs --calls FILE (the counter of live calls)")
 
 
 def make_provider(args: argparse.Namespace, model: str, now: Callable[[], str], runner: Any):
@@ -142,10 +156,19 @@ def cmd_record(args: argparse.Namespace, out: TextIO, err: TextIO, now, runner) 
             continue
         key = recording_key(suite.model, prompt, case.input)
         existing = load_recording(rec_dir, key)
-        # a recording is kept unless --force, or it is a fake one and a real provider is recording
+        # a recording is kept unless --force, or it is a fake one and a real provider is
+        # recording; a fake never replaces a real one, not even with --force
         replace = existing is None or args.force
         if existing is not None and existing["provider"] == "fake" and provider.name != "fake":
             replace = True
+        if existing is not None and existing["provider"] != "fake" and provider.name == "fake":
+            if args.force:
+                print(
+                    f"{PROG}: kept {case.id}: the fake provider never replaces a recording "
+                    f"made by {existing['provider']!r}",
+                    file=err,
+                )
+            replace = False
         if not replace:
             skipped += 1
             continue
@@ -174,17 +197,16 @@ def cmd_record(args: argparse.Namespace, out: TextIO, err: TextIO, now, runner) 
 
 
 def cmd_preflight(args: argparse.Namespace, out: TextIO, err: TextIO, now, runner) -> int:
-    if args.provider != "claude-cli":
-        raise UsageError("preflight needs --provider claude-cli")
     model = args.model
     provider = make_provider(args, model, now, runner)
     provider.retries = 0  # exactly one counted call
     try:
-        done = provider.complete(PREFLIGHT_SYSTEM, PREFLIGHT_INPUT, "preflight")
+        done = provider.complete(PREFLIGHT_SYSTEM, PREFLIGHT_INPUT, "preflight", "preflight")
     except (BudgetExceeded, ProviderDown, ProviderError) as exc:
         print(f"{PROG}: preflight failed: {exc}", file=err)
         return 1
-    print(f"preflight ok: model {done.model}, {used(Path(args.calls))} counted call(s)", file=out)
+    model_text = done.model if isinstance(done.model, str) else ", ".join(done.model)
+    print(f"preflight ok: model {model_text}, {used(Path(args.calls))} counted call(s)", file=out)
     return 0
 
 
@@ -213,9 +235,14 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--title", help="heading suffix for the summary")
 
     def live(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--provider", choices=("fake", "claude-cli"), default="fake")
-        p.add_argument("--calls", default="results/calls.jsonl", help="counter file of live calls")
-        p.add_argument("--budget", type=int, default=DEFAULT_CAP, help="hard cap of counted calls")
+        p.add_argument("--provider", choices=("fake", "claude-cli"), help="no default")
+        p.add_argument("--calls", help="counter file of live calls (required for claude-cli)")
+        p.add_argument(
+            "--budget",
+            type=int,
+            default=DEFAULT_CAP,
+            help=f"cap of counted calls in the --calls file, 1 to {DEFAULT_CAP}",
+        )
         p.add_argument("--timeout", type=float, default=180, help="seconds per live call")
 
     record = sub.add_parser("record", help="record the outputs of a provider for every case")
@@ -244,8 +271,13 @@ def main(
     try:
         if getattr(args, "budget", 1) < 1:
             raise UsageError("--budget must be at least 1")
+        if getattr(args, "budget", 1) > DEFAULT_CAP:
+            raise UsageError(
+                f"--budget {args.budget} is above the hard cap of {DEFAULT_CAP} counted calls"
+            )
         if args.command == "check":
             return cmd_check(args, out, err)
+        need_live_args(args)
         if args.command == "record":
             return cmd_record(args, out, err, now, runner)
         return cmd_preflight(args, out, err, now, runner)

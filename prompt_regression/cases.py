@@ -12,6 +12,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from re import _constants, _parser  # stdlib regex parser (Python 3.11+), used by the guard below
 from typing import Any
 
 ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
@@ -19,8 +20,7 @@ ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 IGNORED_CASE_KEYS = {"rubric", "human", "tags", "description"}
 SCHEMA_KEYWORDS = {"type", "required", "properties", "items", "enum"}
 SCHEMA_TYPES = {"object", "array", "string", "number", "integer", "boolean", "null"}
-# a group that holds a repeat and is repeated itself: catastrophic backtracking, refused on load
-NESTED_REPEAT = re.compile(r"\((?:[^()\\]|\\.)*[+*](?:[^()\\]|\\.)*\)\s*(?:[+*]|\{\d)")
+REPEATS = {_constants.MAX_REPEAT, _constants.MIN_REPEAT, _constants.POSSESSIVE_REPEAT}
 MAX_CASES = 500
 
 
@@ -60,6 +60,43 @@ def _is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _children(value: Any):
+    """The sub-patterns inside one node argument of a parsed regex."""
+    if isinstance(value, _parser.SubPattern):
+        yield value
+    elif isinstance(value, (tuple, list)):
+        for item in value:
+            yield from _children(item)
+
+
+def nested_repeat(pattern: str) -> bool:
+    """True when a repeat that can match more than once holds another such repeat, at any depth.
+
+    That shape backtracks exponentially, as in (a+)+, ((a+))+, (a{1,5})+ or (?:a*)*. Other slow
+    patterns (overlapping alternatives such as (a|aa)+) are not detected.
+    """
+
+    def walk(sub: _parser.SubPattern, inside: bool) -> bool:
+        for op, av in sub.data:
+            many = op in REPEATS and av[1] > 1
+            if many and inside:
+                return True
+            if any(walk(child, inside or many) for child in _children(av)):
+                return True
+        return False
+
+    return walk(_parser.parse(pattern), False)
+
+
+def _check_type(kind: Any, where: str) -> None:
+    names = kind if isinstance(kind, list) else [kind]
+    if not names or not all(isinstance(n, str) and n in SCHEMA_TYPES for n in names):
+        raise CaseError(
+            f"{where}: json_schema 'type' must be one of {sorted(SCHEMA_TYPES)} "
+            "or a non-empty list of them"
+        )
+
+
 def _check_schema(schema: Any, where: str) -> None:
     if not isinstance(schema, dict):
         raise CaseError(f"{where}: a json_schema must be an object")
@@ -69,9 +106,8 @@ def _check_schema(schema: Any, where: str) -> None:
             f"{where}: json_schema keyword {unknown[0]!r} is not supported "
             f"(supported: {', '.join(sorted(SCHEMA_KEYWORDS))})"
         )
-    kind = schema.get("type")
-    if kind is not None and kind not in SCHEMA_TYPES:
-        raise CaseError(f"{where}: json_schema type {kind!r} is not one of {sorted(SCHEMA_TYPES)}")
+    if "type" in schema:
+        _check_type(schema["type"], where)
     required = schema.get("required", [])
     if not isinstance(required, list) or not all(isinstance(k, str) for k in required):
         raise CaseError(f"{where}: json_schema 'required' must be a list of strings")
@@ -100,12 +136,15 @@ def _make_check(raw: Any, where: str, grader_names: set[str]) -> Check:
     elif name == "regex":
         if not isinstance(arg, str) or not arg:
             raise CaseError(f"{where}: regex needs a non-empty string")
-        if NESTED_REPEAT.search(arg):
-            raise CaseError(f"{where}: regex repeats a group that holds a repeat (refused)")
         try:
             re.compile(arg)
+            nested = nested_repeat(arg)
         except re.error as exc:
             raise CaseError(f"{where}: regex does not compile: {exc}") from exc
+        except RecursionError as exc:
+            raise CaseError(f"{where}: regex is nested too deep") from exc
+        if nested:
+            raise CaseError(f"{where}: regex repeats a group that holds a repeat (refused)")
     elif name in ("max_length", "max_lines"):
         if not _is_int(arg) or arg < 1:
             raise CaseError(f"{where}: {name} needs a whole number of at least 1")
@@ -123,6 +162,8 @@ def parse_suite(text: str, grader_names: set[str]) -> Suite:
         ) from exc
     except RecursionError as exc:
         raise CaseError("not valid JSON: nested too deep") from exc
+    except ValueError as exc:  # an integer longer than Python reads (int_max_str_digits)
+        raise CaseError(f"not valid JSON: {str(exc).split(':')[0]}") from exc
     if not isinstance(data, dict):
         raise CaseError("the top level must be an object with 'model' and 'cases'")
     unknown = sorted(set(data) - {"model", "cases", "suite"})

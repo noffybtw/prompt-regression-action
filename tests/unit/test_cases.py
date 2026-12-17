@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import copy
 import json
+import sys
 
 import pytest
 
-from prompt_regression.cases import CaseError, load_suite, parse_suite
+from prompt_regression.cases import CaseError, load_suite, nested_repeat, parse_suite
 from prompt_regression.graders import GRADERS
 from tests.helpers import BAD, CASES, run
 
@@ -98,3 +99,75 @@ def test_unreadable_case_file_is_an_error_line_naming_the_file_only(tmp_path):
     assert code == 2 and "cases.json is not UTF-8 text" in err and str(tmp_path) not in err
     with pytest.raises(CaseError, match="cannot read missing.json"):
         load_suite(tmp_path / "missing.json", NAMES)
+
+
+def check_dir(tmp_path, text):
+    (tmp_path / "prompt.md").write_text("Answer in JSON.\n", encoding="utf-8")
+    (tmp_path / "cases.json").write_text(text, encoding="utf-8")
+    return run(["check", tmp_path])
+
+
+def with_check(check) -> str:
+    return json.dumps({"model": "m", "cases": [{"id": "c1", "input": "x", "checks": [check]}]})
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (with_check({"json_schema": {"type": {"x": 1}}}), "json_schema 'type' must be one of"),
+        (with_check({"json_schema": {"type": ["string", 3]}}), "or a non-empty list of them"),
+        (with_check({"json_schema": {"type": []}}), "or a non-empty list of them"),
+        (with_check({"json_schema": {"type": ["text"]}}), "json_schema 'type' must be one of"),
+        (
+            '{"model":"m","cases":[{"id":"c1","input":"x","checks":[{"max_length":'
+            + "9" * 5000
+            + "}]}]}",
+            "not valid JSON: Exceeds the limit (4300 digits) for integer string conversion",
+        ),
+        (with_check({"regex": "(" * 5000 + "a" + ")" * 5000}), "regex is nested too deep"),
+    ],
+    ids=[
+        "type-object",
+        "type-list-not-names",
+        "type-empty-list",
+        "type-unknown",
+        "huge-int",
+        "regex-deep",
+    ],
+)
+def test_a_hostile_case_file_is_one_error_line_and_exit_two(tmp_path, text, message):
+    code, out, err = check_dir(tmp_path, text)
+    assert (code, out) == (2, "") and err.count("\n") == 1 and message in err, err
+    assert "Traceback" not in err
+
+
+def test_a_schema_type_may_be_a_list_of_type_names(tmp_path):
+    text = with_check({"json_schema": {"type": ["string", "null"]}})
+    (check,) = parse(text).cases[0].checks
+    assert check.arg == {"type": ["string", "null"]}
+    assert check_dir(tmp_path, text)[0] == 1  # loads; no recording yet, so stale
+
+
+@pytest.mark.parametrize(
+    "pattern", [r"((a+))+$", r"(a{1,5})+$", r"(?:(?:a+))+$", r"(a+)+$", r"(a*)*", r"((a+)?)+"]
+)
+def test_a_repeat_holding_a_repeat_is_refused_at_any_depth(pattern):
+    with pytest.raises(CaseError, match="repeats a group that holds a repeat"):
+        parse(with_check({"regex": pattern}))
+
+
+@pytest.mark.parametrize(
+    "pattern",
+    [r'"urgency":\s*"high"', r"order \d+", "a|b", r"(ab)+", r"(a|aa)+$", r"(\s*x)?", r"a{1,5}b+"],
+)
+def test_ordinary_patterns_and_documented_misses_are_accepted(pattern):
+    # (a|aa)+$ is slow too, but overlapping alternatives are not detected (README limits)
+    assert parse(with_check({"regex": pattern})).cases[0].checks[0].arg == pattern
+
+
+def test_the_regex_guard_uses_the_stdlib_parser_of_this_python():
+    # re._parser exists from Python 3.11 on; the guard walks its parse tree
+    import re._parser
+
+    assert sys.version_info >= (3, 11) and callable(re._parser.parse)
+    assert nested_repeat("(a+)+") and not nested_repeat("(a|aa)+")

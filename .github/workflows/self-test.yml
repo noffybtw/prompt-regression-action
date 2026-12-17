@@ -31,11 +31,15 @@ jobs:
       - name: The red run must fail and name the case it broke
         env:
           GOOD_OUTCOME: ${{ steps.good.outcome }}
+          GOOD_RESULT: ${{ steps.good.outputs.result }}
           BAD_OUTCOME: ${{ steps.bad.outcome }}
+          BAD_RESULT: ${{ steps.bad.outputs.result }}
           BAD_SUMMARY: ${{ runner.temp }}/bad-summary.md
         run: |
           test "$GOOD_OUTCOME" = success
+          test "$GOOD_RESULT" = pass
           test "$BAD_OUTCOME" = failure
+          test "$BAD_RESULT" = fail
           grep -q 'Failing:.*`double-charge`' "$BAD_SUMMARY"
           grep -q '| double-charge | regressed | pass | fail |' "$BAD_SUMMARY"
           cat "$BAD_SUMMARY"

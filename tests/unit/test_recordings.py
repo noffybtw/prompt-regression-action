@@ -41,6 +41,18 @@ def test_scrub_replaces_ids_and_masks_every_email_at_any_depth():
     assert scrub({"session_id": None}) == {"session_id": None}
 
 
+def test_scrub_masks_keys_too_without_losing_an_entry():
+    raw = {
+        "session_id": "real-1",
+        "modelUsage": {"m": 1, "Jane@Example.com": 2, "jane@example.com": 3},
+        "by_session": {"real-1": {"note": "jane@example.com"}},
+    }
+    out = scrub(raw)
+    assert out["modelUsage"] == {"m": 1, "<email>": 2, "<email>#2": 3}
+    assert out["by_session"] == {"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee1": {"note": "<email>"}}
+    assert "@" not in json.dumps(out) and "real-1" not in json.dumps(out)
+
+
 def test_write_then_load_round_trip_and_overwrite(tmp_path):
     key = recording_key("m", "p", "i")
     record = {"digest": key, "provider": "fake", "output": "one"}

@@ -43,9 +43,22 @@ def read_envelope(stdout: str, requested_model: str) -> tuple[Completion, bool]:
     is_error = data.get("is_error")
     if not isinstance(is_error, bool):
         raise ValueError("no is_error flag")
-    usage = data.get("modelUsage")
-    model = next(iter(usage)) if isinstance(usage, dict) and usage else requested_model
-    return Completion(data["result"], str(model), data), is_error
+    return Completion(data["result"], reported_model(data, requested_model), data), is_error
+
+
+def reported_model(envelope: dict, requested_model: str) -> str | list[str]:
+    """The requested model when `modelUsage` lists it, else its only key, else all keys sorted.
+
+    The CLI can list a helper model next to the one that answered; an empty or missing
+    `modelUsage` (a failed call) gives the requested model.
+    """
+    usage = envelope.get("modelUsage")
+    if not isinstance(usage, dict) or not usage:
+        return requested_model
+    if requested_model in usage:
+        return requested_model
+    keys = sorted(str(k) for k in usage)
+    return keys[0] if len(keys) == 1 else keys
 
 
 class ClaudeCliProvider:
@@ -96,8 +109,10 @@ class ClaudeCliProvider:
             raise ProviderDown("the claude CLI returned an error envelope (is_error is true)")
         return done
 
-    def complete(self, prompt: str, case_input: str, case_id: str = "") -> Completion:
-        done = self._attempt(prompt, case_input, "call", case_id)
+    def complete(
+        self, prompt: str, case_input: str, case_id: str = "", kind: str = "call"
+    ) -> Completion:
+        done = self._attempt(prompt, case_input, kind, case_id)
         for _ in range(self.retries):
             if done is not None:
                 break

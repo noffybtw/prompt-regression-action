@@ -15,7 +15,8 @@ One counter file for every command below, hard cap thirty counted calls. Retries
 | spare for retries | 9 |
 
 Run the commands one after another, never two at once on the same counter file (the counter
-also takes a file lock).
+also takes a file lock). Every live command needs `--calls` (there is no default
+counter file), `--budget` above thirty is refused, and `record` has no default provider.
 
 ## Commands
 ```bash

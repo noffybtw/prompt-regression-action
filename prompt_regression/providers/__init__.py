@@ -17,5 +17,7 @@ class ProviderDown(Exception):
 @dataclass(frozen=True)
 class Completion:
     output: str
-    model: str  # the model that answered; the requested one when the provider does not say
+    # the model that answered; the requested one when the provider does not say, a sorted list
+    # of names when it lists several and none is the requested one
+    model: str | list[str]
     envelope: dict[str, Any] | None = None

@@ -45,8 +45,12 @@ def test_bad_sample_prompt_changed_but_not_rerecorded_is_stale_never_a_silent_pa
     (project / "prompt.md").write_text(GOOD_PROMPT + "Be brief.\n", encoding="utf-8")
     code, out, err = run(["check", project])
     assert code == 1
-    assert "prompt-regression: recordings stale, run `prompt-regression record` locally" in err
+    assert (
+        "prompt-regression: recordings stale, run "
+        "`prompt-regression record <dir> --provider claude-cli` locally" in err
+    )
     assert "STALE double-charge" in out and "PASS" not in out and "0 of 2 cases passed" in out
+    assert out.splitlines()[-1] == "recordings made by: none"
 
 
 @pytest.mark.parametrize("what", ["input", "model"])
@@ -77,6 +81,7 @@ def test_summary_names_the_failing_case_and_the_files_are_written(project, tmp_p
     assert code == 1
     text = own.read_text()
     assert "**FAIL** - 1 of 2 cases passed" in text and "Failing: `double-charge`" in text
+    assert "Recordings made by: fake" in text
     assert summary.read_text().rstrip("\n") == text.rstrip("\n")
     assert json.loads(results.read_text())["cases"][0] == {
         "id": "double-charge",
@@ -87,9 +92,11 @@ def test_summary_names_the_failing_case_and_the_files_are_written(project, tmp_p
 
 
 def test_stale_only_run_reports_result_stale(project, tmp_path):
-    output = tmp_path / "gh.txt"
-    assert run(["check", project, "--github-output", output])[0] == 1
+    output, summary = tmp_path / "gh.txt", tmp_path / "s.md"
+    assert run(["check", project, "--github-output", output, "--summary-file", summary])[0] == 1
     assert output.read_text() == "result=stale\npassed=0\nfailed=0\nstale=2\n"
+    help_line = "Run `prompt-regression record <dir> --provider claude-cli` locally"
+    assert help_line in summary.read_text()
 
 
 def test_baseline_names_the_regressed_case(project, tmp_path):

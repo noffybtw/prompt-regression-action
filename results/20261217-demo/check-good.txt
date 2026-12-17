@@ -9,4 +9,5 @@ PASS  refund-status
 PASS  thanks
 PASS  size-question
 10 of 10 cases passed
+recordings made by: fake
 exit code: 0

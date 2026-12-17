@@ -24,8 +24,10 @@ key, so a check can be tightened or corrected without recording again.
 `ensure_ascii` off, CRLF in the prompt read as LF. The array form has no ambiguity between the
 fields (moving text from the prompt to the input changes the key). A recording is the file
 `recordings/<key>.json` with `digest` (the key again), `case_id`, `model` (requested), `reported_model` (from
-`modelUsage` of the envelope), `provider`, `ts`, `project`, `output` and, for the CLI provider,
-the masked `envelope`. A missing recording is a miss: the case is `stale`, the run exits one and
+`modelUsage` of the envelope: the requested model when it is a key there, else the only key, else
+the sorted list of keys; the requested model when `modelUsage` is empty), `provider`, `ts`,
+`project`, `output` and, for the CLI provider, the masked `envelope`. `check` prints one line
+`recordings made by: <providers>` (`none` when no recording was found), and the summary says the same. A missing recording is a miss: the case is `stale`, the run exits one and
 prints "recordings stale, run `prompt-regression record` locally ...". A recording file that exists
 but cannot be read is an input error (exit code two), not a miss and not a pass.
 
@@ -36,16 +38,28 @@ dead CLI). Two: bad input (case file, prompt, baseline, unreadable recording, mi
 ## What is graded
 Rule graders only, on the recorded text. `contains` and `forbid` ignore case; `regex` is
 `re.search`; `max_length` counts characters; `json_schema` parses the whole output as JSON (a
-single json code fence around it is accepted; `NaN` and `Infinity` are not) and checks the subset
-`type`, `required`, `properties`, `items`, `enum`. There is no judge: a judge needs a live call,
-which would put the model back into CI.
+single code fence around it is accepted when it is untagged or tagged `json`, a fence of another
+language is not; `NaN` and `Infinity` are not) and checks the subset `type` (one name or a list of
+names, any of which may match), `required`, `properties`, `items`, `enum`. `enum` compares as JSON
+does: `true` is not `1` and `1` is not `true`, at any depth. There is no judge: a judge needs a
+live call, which would put the model back into CI.
+
+A regex check is refused on load when a repeat that can match more than once (`*`, `+`, `{m,n}`
+with a maximum above one) holds another such repeat anywhere in its body, through any number of
+capturing or non-capturing groups: `(a+)+`, `((a+))+`, `(a{1,5})+`, `(?:(?:a+))+`. The loader
+walks the parse tree of the standard library's `re._parser` (internal, present from Python 3.11
+on; a test pins that it imports). Overlapping alternatives such as `(a|aa)+` are slow too and are
+not detected; there is no time limit, case files are trusted input.
 
 ## Recording providers
 - `fake`: a deterministic keyword triage that follows the output instruction of the prompt (the
   answer is JSON when the prompt text mentions JSON, a plain sentence otherwise). It exists for
   the offline demo and the tests. Its recordings carry `"provider": "fake"` and the summary says
   who made the recordings. A real provider replaces a fake recording of the same key; the fake
-  provider never replaces a real recording (without `--force`).
+  provider never replaces a real recording, not even with `--force` (the case is kept, and
+  `--force` prints one line per such case on standard error). `record` has no default provider:
+  it needs `--provider claude-cli` or `--provider fake`, so a forgotten flag is an error, never a
+  silent fake recording.
 - `claude-cli`: `claude -p` with the flags of the portfolio conventions (tools off, no MCP, no
   settings files, no session file, fresh empty working directory), the prompt text as
   `--system-prompt`, the case input on stdin. Tests use an injected runner.
@@ -53,23 +67,31 @@ which would put the model back into CI.
 ## Live-call budget
 `results/<run>/calls.jsonl` holds one line per counted call (`call`, `retry`, `preflight`).
 The count and the append happen under one `flock`, before the process starts, so call number
-cap plus one is refused and a missing binary still costs its one counted call. The default cap
-is thirty. A timeout or an unreadable reply gets one retry, which is counted. An error envelope
+cap plus one is refused and a missing binary still costs its one counted call. The cap is
+thirty: `--budget` may lower it, a value above thirty or below one is refused (exit code two).
+`--calls` has no default and is required with `--provider claude-cli` and for `preflight`, so a
+forgotten flag or another working directory cannot start a fresh counter. The cap is per counter
+file and is not stored in it: two different `--calls` files allow thirty calls each, which is why
+docs/LIVE.md uses one file for every command. A timeout or an unreadable reply gets one retry, which is counted. An error envelope
 (`is_error` true, whatever `subtype` says) or a binary that cannot start stops the recording; the
 cases already recorded stay, the rest are missing, and running `record` again continues.
 
 ## Masking at write time
 A recording is masked when it is written: `session_id` and `uuid` values become fixed
-placeholders, and every e-mail address in any string becomes `<email>` (the CLI can pass the
-account e-mail to the model, and an answer can quote it). A test proves that invented raw values
+placeholders, and every e-mail address in any string becomes `<email>`, object keys included (the
+CLI can pass the account e-mail to the model, and an answer can quote it). A key equal to a raw
+`session_id` or `uuid` value of the same record becomes that value's placeholder; two keys of one
+object that mask to the same text are kept apart as `<email>`, `<email>#2`. Raw id values that
+appear inside other strings (not as a `session_id` / `uuid` value or a key) are not replaced. A test proves that invented raw values
 never reach any file of a recording run.
 
 ## The red example
 The card asked for a real red pull request kept open. The publishing tool refuses an open pull
 request, so instead the self-test workflow runs the action twice: on `examples/` (must pass) and
 on `examples/bad-prompt/` (a prompt that dropped "answer in JSON", with its own recordings) with
-`continue-on-error: true`; a last step asserts that the second run failed and that its summary
-names the failing case and lists it as regressed against the first run.
+`continue-on-error: true`; a last step asserts that the first run passed with output `result`
+`pass`, that the second run failed with output `result` `fail`, and that its summary names the
+failing case and lists it as regressed against the first run.
 
 ## Workflows
 `pull_request` and `push` to main only, `permissions: contents: read`, no secrets, checkout
