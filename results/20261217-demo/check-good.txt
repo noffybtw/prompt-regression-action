@@ -1,0 +1,12 @@
+PASS  double-charge
+PASS  invoice-copy
+PASS  late-parcel
+PASS  wrong-address
+PASS  reset-link
+PASS  locked-account
+PASS  change-email
+PASS  refund-status
+PASS  thanks
+PASS  size-question
+10 of 10 cases passed
+exit code: 0

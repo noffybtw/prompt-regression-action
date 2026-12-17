@@ -82,10 +82,10 @@ the graders, the comparison and the summary are plain code. A model is used only
 Longer notes: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## How quality is checked
-- Tests: unit and contract (the claude CLI provider against an injected runner and synthetic envelopes), run with `pytest`; the count is in docs/RESULTS.md
+- Tests: unit and contract (the claude CLI provider against an injected runner and synthetic envelopes), run with `pytest`; 116 tests passed [R1]
 - Bad samples (tests/): a prompt edit that drops "answer in JSON" and is recorded again fails the schema grader (tests/unit/test_check.py); a prompt change without new recordings is stale and fails, never passes (same file); a case file with a duplicate id is one error line (tests/unit/test_cases.py, input in tests/bad_samples/)
 - Pinned output: the raw results files in results/ and the picture docs/demo.svg must equal a fresh run byte for byte, and the committed fake recordings must equal what the fake provider writes now, also under different hash seeds
-- Example: the good prompt passes every case, the same cases with the bad prompt pass only the cases that do not need JSON; an edited prompt whose recordings were not refreshed is stale and fails. These recordings come from a deterministic fake provider, so they exercise the action and say nothing about any model
+- Example: the good prompt passes 10/10 [R2] (exit code 0 [R4]), the same cases with the bad prompt pass 2/10 [R3] (exit code 1 [R5]); an edited prompt whose recordings were not refreshed is stale and exits with code 1 [R6]. These recordings come from a deterministic fake provider, so they exercise the action and say nothing about any model
 - Cost and latency: no live run yet. Live figures will say: API-equivalent cost reported by the Claude Code CLI, not money paid under a subscription
 - CI: GitHub Actions, lint and tests, and a self-test workflow that runs the action on both example folders; offline, no secrets
 

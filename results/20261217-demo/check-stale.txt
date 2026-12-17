@@ -1,0 +1,13 @@
+STALE double-charge: no recording for this prompt and input
+STALE invoice-copy: no recording for this prompt and input
+STALE late-parcel: no recording for this prompt and input
+STALE wrong-address: no recording for this prompt and input
+STALE reset-link: no recording for this prompt and input
+STALE locked-account: no recording for this prompt and input
+STALE change-email: no recording for this prompt and input
+STALE refund-status: no recording for this prompt and input
+STALE thanks: no recording for this prompt and input
+STALE size-question: no recording for this prompt and input
+0 of 10 cases passed
+prompt-regression: recordings stale, run `prompt-regression record` locally and commit the new files in the recordings folder
+exit code: 1
